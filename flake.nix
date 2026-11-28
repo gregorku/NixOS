@@ -1,56 +1,102 @@
+
 {
   description = "NixOS configuration for multiple devices";
 
   inputs = {
-    # 🖥️ Stable větev pro všechny stroje
+    # ============================================================
+    # NIXOS 26.05 – STABLE PRO SERVERS AND OTHER HOSTS
+    # ============================================================
+
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
-    # 📦 Unstable pouze pro vybrané aplikace
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # ============================================================
+    # NIXOS 26.11 – LENOVO
+    # ============================================================
 
-    # 💻 ntbLenovo – samostatně připnutý Nixpkgs kvůli ověřené kombinaci
-    # Linux 7.2 + NVIDIA 595.99.02. Ostatní hosty používají aktuální nixpkgs.
-    nixpkgs-ntbLenovo.url = "github:NixOS/nixpkgs/6f06d204d8f2d8761d9da78778745974a3216381";
+    nixpkgs-26-11.url = "github:NixOS/nixpkgs/nixos-26.11";
 
-    # 🏠 Home Manager - STABLE
+    # ============================================================
+    # UNSTABLE – SELECTED APPLICATIONS
+    # ============================================================
+
+    nixpkgs-unstable.url =
+      "github:NixOS/nixpkgs/nixos-unstable";
+
+    # ============================================================
+    # HOME MANAGER 26.05 – STABLE
+    # ============================================================
+
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # 📦 Flatpak modul
+    # ============================================================
+    # HOME MANAGER 26.11 – LENOVO
+    # ============================================================
+
+    home-manager-26-11 = {
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs-26-11";
+    };
+
+    # ============================================================
+    # OTHER INPUTS
+    # ============================================================
+
     nix-flatpak.url = "github:gmodena/nix-flatpak";
 
-    # 🔐 Správa tajemství
     agenix.url = "github:ryantm/agenix";
   };
 
   outputs = {
     self,
     nixpkgs,
+    nixpkgs-26-11,
     nixpkgs-unstable,
-    nixpkgs-ntbLenovo,
     home-manager,
+    home-manager-26-11,
     nix-flatpak,
     agenix,
     ...
-  } @ inputs: let
+  } @ inputs:
+
+  let
     system = "x86_64-linux";
 
-    # 🖥️ Stable balíčky (NixOS 26.05)
-    stable = import nixpkgs {
-      inherit system;
-      config.allowUnfree = true;
-    };
+    # ==========================================================
+    # UNSTABLE PACKAGES
+    #
+    # Shared application source for all hosts.
+    # ==========================================================
 
-    # 📦 Unstable balíčky pouze pro jednotlivé aplikace
     unstable = import nixpkgs-unstable {
       inherit system;
+
       config.allowUnfree = true;
     };
 
-    # 🧠 Vytvoření hosta
-    mkHost = host: homeFile: nixpkgsInput:
+    # ==========================================================
+    # HOST CREATION
+    #
+    # Each host receives:
+    #   - Its own Nixpkgs version
+    #   - Matching Home Manager
+    #   - Shared unstable packages
+    # ==========================================================
+
+    mkHost =
+      host: homeFile: nixpkgsInput: homeManagerInput:
+
+      let
+        # Stable packages matching this host's Nixpkgs.
+        stable = import nixpkgsInput {
+          inherit system;
+
+          config.allowUnfree = true;
+        };
+      in
+
       nixpkgsInput.lib.nixosSystem {
         inherit system;
 
@@ -61,8 +107,12 @@
         modules = [
           ./hosts/${host}/configuration.nix
 
-          # 🏠 Home Manager
-          home-manager.nixosModules.home-manager
+          # ----------------------------------------------------
+          # HOME MANAGER
+          # ----------------------------------------------------
+
+          homeManagerInput.nixosModules.home-manager
+
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
@@ -71,41 +121,123 @@
               inherit stable unstable;
             };
 
-            home-manager.users.gregor = import homeFile;
+            home-manager.users.gregor =
+              import homeFile;
           }
 
-          # 🔐 Agenix
+          # ----------------------------------------------------
+          # AGENIX
+          # ----------------------------------------------------
+
           agenix.nixosModules.default
         ];
       };
+
   in {
+
+    # ============================================================
+    # NIXOS HOSTS
+    # ============================================================
+
     nixosConfigurations = {
-      # 💻 Notebooky (stable základ + možnost unstable balíčků)
-      ntbLenovo = mkHost "ntbLenovo" ./home/ntbLenovo.nix nixpkgs-ntbLenovo;
 
-      ntbDell = mkHost "ntbDell" ./home/ntbDell.nix nixpkgs;
+      # ----------------------------------------------------------
+      # NOTEBOOKS
+      # ----------------------------------------------------------
 
-      # 🖥️ vzdálená plocha
-      pracovniPc = mkHost "pracovniPc" ./home/pracovniPc.nix nixpkgs;
+      # Lenovo – NixOS 26.11
+      ntbLenovo =
+        mkHost
+          "ntbLenovo"
+          ./home/ntbLenovo.nix
+          nixpkgs-26-11
+          home-manager-26-11;
 
-      # 🖥️ Servery
-      domaPcServer = mkHost "domaPcServer" ./home/server.nix nixpkgs;
+      # Dell – remains on 26.05 for now
+      ntbDell =
+        mkHost
+          "ntbDell"
+          ./home/ntbDell.nix
+          nixpkgs
+          home-manager;
 
-      virtServerPrace = mkHost "virtServerPrace" ./home/server.nix nixpkgs;
+      # ----------------------------------------------------------
+      # WORKSTATIONS
+      # ----------------------------------------------------------
 
-      pracePcServer = mkHost "pracePcServer" ./home/server.nix nixpkgs;
+      pracovniPc =
+        mkHost
+          "pracovniPc"
+          ./home/pracovniPc.nix
+          nixpkgs
+          home-manager;
 
-      netcupVPSServer = mkHost "netcupVPSServer" ./home/server.nix nixpkgs;
+      # ----------------------------------------------------------
+      # SERVERS – NIXOS 26.05
+      # ----------------------------------------------------------
 
-      bratrmachServer = mkHost "bratrmachServer" ./home/server.nix nixpkgs;
+      domaPcServer =
+        mkHost
+          "domaPcServer"
+          ./home/server.nix
+          nixpkgs
+          home-manager;
 
-      testVPSServer = mkHost "testVPSServer" ./home/server.nix nixpkgs;
+      virtServerPrace =
+        mkHost
+          "virtServerPrace"
+          ./home/server.nix
+          nixpkgs
+          home-manager;
 
-      test = mkHost "test" ./home/server.nix nixpkgs;
+      pracePcServer =
+        mkHost
+          "pracePcServer"
+          ./home/server.nix
+          nixpkgs
+          home-manager;
 
-      testServer = mkHost "testServer" ./home/server.nix nixpkgs;
+      netcupVPSServer =
+        mkHost
+          "netcupVPSServer"
+          ./home/server.nix
+          nixpkgs
+          home-manager;
 
-      testServerPrace = mkHost "testServerPrace" ./home/server.nix nixpkgs;
+      bratrmachServer =
+        mkHost
+          "bratrmachServer"
+          ./home/server.nix
+          nixpkgs
+          home-manager;
+
+      testVPSServer =
+        mkHost
+          "testVPSServer"
+          ./home/server.nix
+          nixpkgs
+          home-manager;
+
+      test =
+        mkHost
+          "test"
+          ./home/server.nix
+          nixpkgs
+          home-manager;
+
+      testServer =
+        mkHost
+          "testServer"
+          ./home/server.nix
+          nixpkgs
+          home-manager;
+
+      testServerPrace =
+        mkHost
+          "testServerPrace"
+          ./home/server.nix
+          nixpkgs
+          home-manager;
     };
   };
 }
