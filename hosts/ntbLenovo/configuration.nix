@@ -73,21 +73,14 @@
 
   # ============================================================
   # AGENIX
-  #
-  # ZATÍM VYPNUTO.
-  #
-  # Vyžaduje soubory ze secrets/ a konfiguraci klíčů.
-  # Aktivujeme až po dokončení základní instalace.
   # ============================================================
 
-  #/*
   age.secrets.aider-openrouter = {
     file = ../../secrets/AI/openrouter-aider.age;
     owner = "gregor";
     group = "users";
     mode = "0400";
   };
-  #*/
 
   # ============================================================
   # LOKALIZACE / JAZYK
@@ -114,7 +107,6 @@
   # Samsung 990 EVO 2TB
   # ============================================================
 
-  #/*
   boot.initrd.luks.devices."data_crypt" = {
     device = "/dev/disk/by-uuid/b56c0b20-f566-44b5-8f81-54bbcd61cf10";
     keyFile = "/root/keys/data.key";
@@ -136,20 +128,16 @@
       "commit=120"
     ];
   };
-  #*/
 
   # ============================================================
   # AGENIX – PROMĚNNÉ PRO KLÍČE
-  #
-  # ZATÍM VYPNUTO.
   # ============================================================
 
-  #/*
   environment.sessionVariables = {
     AGENIX_AGE_KEY_FILE = "/home/gregor/.application-data/agenix/keys.txt";
+
     AGE_KEY_FILE = "/home/gregor/.application-data/agenix/keys.txt";
   };
-  #*/
 
   # ============================================================
   # LEGION 5 – AMD AUDIO FIX
@@ -192,21 +180,8 @@
   };
 
   # ============================================================
-  # SYSTEM
+  # ETHERNET – VYPNUTÍ EEE PRO REALTEK eno1
   # ============================================================
-
-  ###############################################################################
-  # Ethernet - vypnutí EEE pro Realtek eno1
-  #
-  # Vypíná Energy Efficient Ethernet (EEE) na rozhraní eno1.
-  # U Realtek RTL8168H/8111H způsobovalo EEE problém s opětovným navázáním
-  # ethernetového linku po odpojení a opětovném připojení kabelu.
-  # Bez tohoto nastavení zůstávalo eno1 ve stavu Link Down, dokud nebyl
-  # proveden reset PHY nebo restart systému.
-  #
-  # Služba se spustí po zpřístupnění síťového zařízení eno1 a pomocí ethtool
-  # nastaví EEE na off. Tím se zajistí spolehlivé obnovení LAN linku.
-  ###############################################################################
 
   systemd.services.disable-eee-eno1 = {
     description = "Disable EEE on eno1";
@@ -228,28 +203,42 @@
 
     wantedBy = ["multi-user.target"];
   };
-  # ------------------------------------------------------------
-  # Kernel
-  # ------------------------------------------------------------
 
-  boot.kernelPackages = pkgs.linuxPackages_7_2;
+  # ============================================================
+  # KERNEL
+  #
+  # NixOS 26.11
+  #
+  # Linux 7.3 series
+  #
+  # Cílová verze: 7.3.6
+  #
+  # Přesnou verzi ověříme pomocí nix eval před sestavením.
+  # ============================================================
 
-  # ------------------------------------------------------------
+  boot.kernelPackages = pkgs.linuxPackages_7_3;
+
+  # ============================================================
+  # INPUT
+  # ============================================================
 
   services.libinput.enable = true;
 
-  # ------------------------------------------------------------
-  # systemd-boot
-  # ------------------------------------------------------------
+  # ============================================================
+  # SYSTEMD-BOOT
+  # ============================================================
 
   boot.loader.systemd-boot.enable = true;
+
   boot.loader.systemd-boot.configurationLimit = 5;
+
   boot.loader.efi.canTouchEfiVariables = true;
+
   boot.loader.efi.efiSysMountPoint = "/boot/efi";
 
-  # ------------------------------------------------------------
-  # Odezva systému při velkém zápisu
-  # ------------------------------------------------------------
+  # ============================================================
+  # ODEZVA SYSTÉMU PŘI VELKÉM ZÁPISU
+  # ============================================================
 
   boot.kernel.sysctl = {
     "vm.dirty_background_ratio" = 3;
@@ -260,6 +249,10 @@
 
   # ============================================================
   # NIXOS STATE VERSION
+  #
+  # NEMĚNIT.
+  #
+  # Jde o původní verzi instalace.
   # ============================================================
 
   system.stateVersion = "26.05";
