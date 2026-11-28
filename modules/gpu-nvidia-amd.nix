@@ -1,6 +1,9 @@
-{ config, lib, pkgs, ... }:
-
 {
+  config,
+  lib,
+  pkgs,
+  ...
+}: {
   ##########################################################################
   # NVIDIA + AMD HYBRID GRAPHICS
   #
@@ -8,45 +11,31 @@
   #   AMD Ryzen 7 5800H
   #   NVIDIA RTX 3070 Laptop GPU
   #
+  # NixOS:
+  #   26.11
+  #
+  # Kernel:
+  #   Linux 7.3 series
+  #
+  # KDE:
+  #   Plasma 6.8
+  #
   # Režim:
   #   AMD = integrovaná grafika / běžný provoz
   #   NVIDIA = PRIME Render Offload pro náročné aplikace a hry
   #
-  # KDE Plasma / Wayland:
-  #   modesetting.enable = true je důležité pro správnou funkci NVIDIA
-  #   pod Waylandem.
-  #
-  # AKTUÁLNĚ ZAMČENO:
-  #   NVIDIA 595.99.02
-  #
-  # Důvod:
-  #   NVIDIA 595.71.05, kterou poskytoval aktuální nixpkgs jako
-  #   nvidiaPackages.stable, není kompatibilní s Linuxem 7.2.x.
-  #
-  #   NVIDIA 595.99.02 tuto chybu opravuje a je potvrzena s Linuxem 7.2.x.
   ##########################################################################
 
-
   ##########################################################################
-  # Grafický ovladač
-  #
-  # Používáme pouze NVIDIA ovladač.
-  # AMDGPU je součástí kernelu a není nutné jej zde explicitně přidávat.
+  # GRAFICKÝ OVLADAČ
   ##########################################################################
 
   services.xserver.videoDrivers = [
     "nvidia"
   ];
 
-
   ##########################################################################
-  # Základní grafická podpora
-  #
-  # hardware.graphics je současný název původního hardware.opengl.
-  #
-  # enable32Bit = true:
-  #   důležité pro 32bitové aplikace, Steam, některé hry a starší
-  #   grafické knihovny.
+  # ZÁKLADNÍ GRAFICKÁ PODPORA
   ##########################################################################
 
   hardware.graphics = {
@@ -54,135 +43,75 @@
     enable32Bit = true;
   };
 
-
   ##########################################################################
   # NVIDIA
   ##########################################################################
 
   hardware.nvidia = {
-
     ########################################################################
-    # Wayland / KDE Plasma
-    #
-    # Povinné pro správné DRM modesetting chování NVIDIA pod Waylandem.
+    # WAYLAND / KDE PLASMA
     ########################################################################
 
     modesetting.enable = true;
 
-
     ########################################################################
-    # Power Management
-    #
-    # enable = true:
-    #   umožňuje NVIDIA správně přecházet mezi aktivním a úsporným stavem.
-    #
-    # finegrained = true:
-    #   při běžné práci může být NVIDIA úplně vypnutá.
-    #   Výpočetní/renderovací úlohy mohou GPU znovu aktivovat.
-    #
-    # Toto nastavení ponecháváme stejně jako v poslední funkční konfiguraci.
+    # POWER MANAGEMENT
     ########################################################################
 
     powerManagement.enable = true;
     powerManagement.finegrained = true;
 
-
     ########################################################################
-    # Proprietární NVIDIA kernel modul
+    # PROPRIETÁRNÍ NVIDIA KERNEL MODUL
     #
-    # RTX 3070 podporuje open NVIDIA kernel modules, ale současná konfigurace
-    # je ověřená s proprietární variantou.
+    # RTX 3070 podporuje také open kernel modules.
     #
-    # Proto záměrně NEPOUŽÍVÁME:
-    #
-    #   open = true;
-    #
+    # Zatím ponecháváme proprietární variantu, protože tato konfigurace
+    # vychází z posledního funkčního nastavení notebooku.
     ########################################################################
 
     open = false;
 
-
     ########################################################################
-    # NVIDIA DRIVER - PEVNĚ ZAMČENO
+    # NVIDIA PRODUCTION DRIVER
     #
-    # NIKDY zde nepoužíváme:
+    # Ovladač přebíráme přímo z Nixpkgs 26.11.
     #
-    #   config.boot.kernelPackages.nvidiaPackages.stable
+    # Nepoužíváme ručně připnutou verzi 595.99.02.
     #
-    # protože aktuální nixpkgs poskytuje jako stable NVIDIA 595.71.05.
+    # Výhody:
+    #   - ovladač odpovídá zvolené verzi Nixpkgs
+    #   - kernel modul se sestavuje pro aktuální boot.kernelPackages
+    #   - odpadají ručně spravované SHA256 hashe
     #
-    # 595.71.05:
-    #   - funguje s Linuxem 7.1.x
-    #   - NEfunguje správně s Linuxem 7.2.x
-    #
-    # 595.99.02:
-    #   - opravená verze pro nové kernely
-    #   - NVIDIA production branch
-    #   - ověřeno na NixOS s Linuxem 7.2.x
-    #
-    # Proto driver explicitně připínáme na 595.99.02.
+    # Používáme production větev namísto beta / new feature.
     ########################################################################
 
-    package = config.boot.kernelPackages.nvidiaPackages.mkDriver {
-      version = "595.99.02";
-
-      # NVIDIA Linux x86_64 / AMD64
-      sha256_64bit =
-        "sha256-6HR3lYv3YwcFSTJL1a1slI66btIQ5EAFs+/4SUD24ew=";
-
-      # NVIDIA Linux ARM64
-      # Notebook je x86_64, ale hodnota je součástí definice driveru.
-      sha256_aarch64 =
-        "sha256-CCqHZTN2KNOZ4yZp2rDcuRJp9pHfRw47k4m4dWnS/2w=";
-
-      # Open kernel module hash
-      openSha256 =
-        "sha256-T36x/jx8yQ8l3LFp1rZIrTfcSwbGy8YSAvXOUSptpb4=";
-
-      # NVIDIA settings
-      settingsSha256 =
-        "sha256-GYCcnxfKPrTCrsmd25sMyzfC5cqJQJx0c31haooyTYM=";
-
-      # NVIDIA persistence daemon
-      persistencedSha256 =
-        "sha256-VyKtF/HdHPQrHHK6opSO69M72LmnGZtauuchj9uuje8=";
-    };
-
+    package =
+      config.boot.kernelPackages.nvidiaPackages.production;
 
     ########################################################################
-    # PRIME Render Offload
+    # PRIME RENDER OFFLOAD
     #
-    # Notebook používá:
+    # AMD Radeon:
+    #   běžná práce a desktop
     #
-    #   AMD Radeon = integrovaná GPU
-    #   NVIDIA RTX 3070 = výkonná GPU
-    #
-    # Běžná práce:
-    #   AMD
-    #
-    # Hry / CUDA / náročná grafika:
-    #   NVIDIA
-    #
-    # Spuštění programu přes NVIDIA:
-    #
-    #   nvidia-offload program
+    # NVIDIA RTX 3070:
+    #   hry, renderování a náročné aplikace
     #
     ########################################################################
 
     prime = {
-
-      # PRIME Render Offload
       offload.enable = true;
 
-      # Umožňuje používat příkaz:
+      # NixOS automaticky vytvoří příkaz:
       #
       #   nvidia-offload <program>
       #
       offload.enableOffloadCmd = true;
 
-
       ######################################################################
-      # PCI Bus ID
+      # PCI BUS ID
       #
       # AMD:
       #   PCI:4:0:0
@@ -194,59 +123,23 @@
       #
       #   lspci | grep -E "VGA|3D"
       #
-      # Pokud se po změně hardwaru ID změní, je nutné upravit tato dvě
-      # nastavení.
       ######################################################################
 
       amdgpuBusId = "PCI:4:0:0";
+
       nvidiaBusId = "PCI:1:0:0";
     };
   };
 
-
   ##########################################################################
-  # Užitečné grafické nástroje
+  # GRAFICKÉ DIAGNOSTICKÉ NÁSTROJE
   ##########################################################################
 
   environment.systemPackages = with pkgs; [
-
     # Vulkan diagnostika
-    #
-    #   vulkaninfo
-    #
     vulkan-tools
 
-
     # VA-API diagnostika
-    #
-    #   vainfo
-    #
     libva-utils
-
-
-    ########################################################################
-    # NVIDIA PRIME OFFLOAD wrapper
-    #
-    # Použití:
-    #
-    #   nvidia-offload glxinfo
-    #   nvidia-offload vkcube
-    #   nvidia-offload steam
-    #   nvidia-offload <hra>
-    #
-    # Kontrola NVIDIA rendereru:
-    #
-    #   nvidia-offload glxinfo | grep "OpenGL renderer"
-    #
-    ########################################################################
-
-    (writeShellScriptBin "nvidia-offload" ''
-      export __NV_PRIME_RENDER_OFFLOAD=1
-      export __NV_PRIME_RENDER_OFFLOAD_PROVIDER=NVIDIA-G0
-      export __GLX_VENDOR_LIBRARY_NAME=nvidia
-      export __VK_LAYER_NV_optimus=NVIDIA_only
-
-      exec "$@"
-    '')
   ];
 }
