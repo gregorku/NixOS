@@ -35,10 +35,10 @@
     # HOME MANAGER 26.11 – LENOVO
     # ============================================================
 
-    home-manager-26-11 = {
-      url = "github:nix-community/home-manager/release-26.11";
-      inputs.nixpkgs.follows = "nixpkgs-26-11";
-    };
+    #home-manager-26-11 = {
+    #  url = "github:nix-community/home-manager/release-26.11";
+    #  inputs.nixpkgs.follows = "nixpkgs-26-11";
+    #};
 
     # ============================================================
     # OTHER INPUTS
