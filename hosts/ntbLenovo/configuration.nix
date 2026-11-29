@@ -15,9 +15,12 @@
 
   nixpkgs.config.allowUnfree = true;
 
-  programs.fish.enable = true;
-  # Fish – vypnutí generování completions z manuálových stránek
-  programs.fish.generateCompletions = false;
+  # ============================================================
+  # ZSH – VÝCHOZÍ SYSTÉMOVÝ SHELL
+  # ============================================================
+
+  programs.zsh.enable = true;
+  users.defaultUserShell = pkgs.zsh;
 
   imports = [
     ./hardware-configuration.nix
@@ -56,11 +59,6 @@
 
     # ----------------------------------------------------------
     # VIRTUALIZACE / INCUS
-    #
-    # ZATÍM VYPNUTO.
-    #
-    # Vrátíme po prvním úspěšném bootu a základní kontrole
-    # systému.
     # ----------------------------------------------------------
 
     # ../../modules/common-virtualization.nix
@@ -137,7 +135,6 @@
 
   environment.sessionVariables = {
     AGENIX_AGE_KEY_FILE = "/home/gregor/.application-data/agenix/keys.txt";
-
     AGE_KEY_FILE = "/home/gregor/.application-data/agenix/keys.txt";
   };
 
@@ -210,12 +207,7 @@
   # KERNEL
   #
   # NixOS 26.11
-  #
   # Linux 7.3 series
-  #
-  # Cílová verze: 7.3.6
-  #
-  # Přesnou verzi ověříme pomocí nix eval před sestavením.
   # ============================================================
 
   boot.kernelPackages = pkgs.linuxPackages_7_3;
@@ -253,8 +245,6 @@
   # NIXOS STATE VERSION
   #
   # NEMĚNIT.
-  #
-  # Jde o původní verzi instalace.
   # ============================================================
 
   system.stateVersion = "26.05";
