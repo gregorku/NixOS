@@ -1,4 +1,3 @@
-
 {
   description = "NixOS configuration for multiple devices";
 
@@ -19,8 +18,7 @@
     # UNSTABLE – SELECTED APPLICATIONS
     # ============================================================
 
-    nixpkgs-unstable.url =
-      "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     # ============================================================
     # HOME MANAGER 26.05 – STABLE
@@ -59,9 +57,7 @@
     nix-flatpak,
     agenix,
     ...
-  } @ inputs:
-
-  let
+  } @ inputs: let
     system = "x86_64-linux";
 
     # ==========================================================
@@ -85,18 +81,14 @@
     #   - Shared unstable packages
     # ==========================================================
 
-    mkHost =
-      host: homeFile: nixpkgsInput: homeManagerInput:
+    mkHost = host: homeFile: nixpkgsInput: homeManagerInput: let
+      # Stable packages matching this host's Nixpkgs.
+      stable = import nixpkgsInput {
+        inherit system;
 
-      let
-        # Stable packages matching this host's Nixpkgs.
-        stable = import nixpkgsInput {
-          inherit system;
-
-          config.allowUnfree = true;
-        };
-      in
-
+        config.allowUnfree = true;
+      };
+    in
       nixpkgsInput.lib.nixosSystem {
         inherit system;
 
@@ -132,15 +124,12 @@
           agenix.nixosModules.default
         ];
       };
-
   in {
-
     # ============================================================
     # NIXOS HOSTS
     # ============================================================
 
     nixosConfigurations = {
-
       # ----------------------------------------------------------
       # NOTEBOOKS
       # ----------------------------------------------------------
@@ -148,18 +137,20 @@
       # Lenovo – NixOS 26.11
       ntbLenovo =
         mkHost
-          "ntbLenovo"
-          ./home/ntbLenovo.nix
-          nixpkgs-26-11
-          home-manager-26-11;
+        "ntbLenovo"
+        ./home/ntbLenovo.nix
+        #nixpkgs-26-11
+        #home-manager-26-11;
+        nixpkgs
+        home-manager;
 
       # Dell – remains on 26.05 for now
       ntbDell =
         mkHost
-          "ntbDell"
-          ./home/ntbDell.nix
-          nixpkgs
-          home-manager;
+        "ntbDell"
+        ./home/ntbDell.nix
+        nixpkgs
+        home-manager;
 
       # ----------------------------------------------------------
       # WORKSTATIONS
@@ -167,10 +158,10 @@
 
       pracovniPc =
         mkHost
-          "pracovniPc"
-          ./home/pracovniPc.nix
-          nixpkgs
-          home-manager;
+        "pracovniPc"
+        ./home/pracovniPc.nix
+        nixpkgs
+        home-manager;
 
       # ----------------------------------------------------------
       # SERVERS – NIXOS 26.05
@@ -178,66 +169,66 @@
 
       domaPcServer =
         mkHost
-          "domaPcServer"
-          ./home/server.nix
-          nixpkgs
-          home-manager;
+        "domaPcServer"
+        ./home/server.nix
+        nixpkgs
+        home-manager;
 
       virtServerPrace =
         mkHost
-          "virtServerPrace"
-          ./home/server.nix
-          nixpkgs
-          home-manager;
+        "virtServerPrace"
+        ./home/server.nix
+        nixpkgs
+        home-manager;
 
       pracePcServer =
         mkHost
-          "pracePcServer"
-          ./home/server.nix
-          nixpkgs
-          home-manager;
+        "pracePcServer"
+        ./home/server.nix
+        nixpkgs
+        home-manager;
 
       netcupVPSServer =
         mkHost
-          "netcupVPSServer"
-          ./home/server.nix
-          nixpkgs
-          home-manager;
+        "netcupVPSServer"
+        ./home/server.nix
+        nixpkgs
+        home-manager;
 
       bratrmachServer =
         mkHost
-          "bratrmachServer"
-          ./home/server.nix
-          nixpkgs
-          home-manager;
+        "bratrmachServer"
+        ./home/server.nix
+        nixpkgs
+        home-manager;
 
       testVPSServer =
         mkHost
-          "testVPSServer"
-          ./home/server.nix
-          nixpkgs
-          home-manager;
+        "testVPSServer"
+        ./home/server.nix
+        nixpkgs
+        home-manager;
 
       test =
         mkHost
-          "test"
-          ./home/server.nix
-          nixpkgs
-          home-manager;
+        "test"
+        ./home/server.nix
+        nixpkgs
+        home-manager;
 
       testServer =
         mkHost
-          "testServer"
-          ./home/server.nix
-          nixpkgs
-          home-manager;
+        "testServer"
+        ./home/server.nix
+        nixpkgs
+        home-manager;
 
       testServerPrace =
         mkHost
-          "testServerPrace"
-          ./home/server.nix
-          nixpkgs
-          home-manager;
+        "testServerPrace"
+        ./home/server.nix
+        nixpkgs
+        home-manager;
     };
   };
 }
