@@ -1,10 +1,12 @@
-{ config, pkgs, ... }:
-
 {
+  config,
+  pkgs,
+  ...
+}: {
   users.users.gregor = {
     isNormalUser = true;
     description = "Gregor";
-    shell = pkgs.fish;  # 👈 změna tady
+    shell = pkgs.zsh;
 
     extraGroups = [
       "wheel"
