@@ -53,7 +53,7 @@
     nixpkgs-26-11,
     nixpkgs-unstable,
     home-manager,
-    home-manager-26-11,
+    #home-manager-26-11,
     nix-flatpak,
     agenix,
     ...
