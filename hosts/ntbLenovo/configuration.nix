@@ -16,6 +16,8 @@
   nixpkgs.config.allowUnfree = true;
 
   programs.fish.enable = true;
+  # Fish – vypnutí generování completions z manuálových stránek
+  programs.fish.generateCompletions = false;
 
   imports = [
     ./hardware-configuration.nix
