@@ -139,9 +139,9 @@
         mkHost
         "ntbLenovo"
         ./home/ntbLenovo.nix
-        #nixpkgs-26-11
+        nixpkgs-26-11
         #home-manager-26-11;
-        nixpkgs
+        #nixpkgs
         home-manager;
 
       # Dell – remains on 26.05 for now
