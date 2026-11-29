@@ -54,11 +54,16 @@
   };
 
   # ============================================================
-  # FISH
+  # ZSH
   # ============================================================
 
-  programs.fish = {
+  programs.zsh = {
     enable = true;
+
+    enableCompletion = true;
+
+    autosuggestion.enable = true;
+    syntaxHighlighting.enable = true;
 
     shellAliases = {
       ll = "eza -lah";
@@ -68,15 +73,13 @@
       rebuild = "sudo nixos-rebuild switch --flake /etc/nixos#ntbLenovo";
     };
 
-    interactiveShellInit = ''
-      if set -q SSH_CONNECTION
-          set -gx TERM xterm-256color
-      end
+    initContent = ''
+      if [[ -n "$SSH_CONNECTION" ]]; then
+        export TERM=xterm-256color
+      fi
 
-      ${pkgs.zoxide}/bin/zoxide init fish | source
-      ${pkgs.fzf}/bin/fzf --fish | source
-
-      set -g fish_greeting ""
+      ${pkgs.zoxide}/bin/zoxide init zsh | source
+      ${pkgs.fzf}/bin/fzf --zsh | source
     '';
   };
 
@@ -86,7 +89,7 @@
 
   programs.starship = {
     enable = true;
-    enableFishIntegration = true;
+    enableZshIntegration = true;
 
     settings = {
       add_newline = false;
