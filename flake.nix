@@ -21,7 +21,7 @@
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     # ============================================================
-    # HOME MANAGER 26.05 – STABLE
+    # HOME MANAGER 26.05 – STABLE HOSTS
     # ============================================================
 
     home-manager = {
@@ -52,7 +52,7 @@
     nixpkgs,
     nixpkgs-26-11,
     nixpkgs-unstable,
-    #home-manager,
+    home-manager,
     home-manager-26-11,
     nix-flatpak,
     agenix,
@@ -134,17 +134,15 @@
       # NOTEBOOKS
       # ----------------------------------------------------------
 
-      # Lenovo – NixOS 26.11
+      # Lenovo – NixOS 26.11 + Home Manager 26.11
       ntbLenovo =
         mkHost
         "ntbLenovo"
         ./home/ntbLenovo.nix
         nixpkgs-26-11
         home-manager-26-11;
-      #nixpkgs
-      #home-manager;
 
-      # Dell – remains on 26.05 for now
+      # Dell – NixOS 26.05 + Home Manager 26.05
       ntbDell =
         mkHost
         "ntbDell"
