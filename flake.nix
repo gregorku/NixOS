@@ -33,10 +33,10 @@
     # HOME MANAGER 26.11 – LENOVO
     # ============================================================
 
-    #home-manager-26-11 = {
-    #  url = "github:nix-community/home-manager/release-26.11";
-    #  inputs.nixpkgs.follows = "nixpkgs-26-11";
-    #};
+    home-manager-26-11 = {
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs-26-11";
+    };
 
     # ============================================================
     # OTHER INPUTS
@@ -52,8 +52,8 @@
     nixpkgs,
     nixpkgs-26-11,
     nixpkgs-unstable,
-    home-manager,
-    #home-manager-26-11,
+    #home-manager,
+    home-manager-26-11,
     nix-flatpak,
     agenix,
     ...
@@ -140,9 +140,9 @@
         "ntbLenovo"
         ./home/ntbLenovo.nix
         nixpkgs-26-11
-        #home-manager-26-11;
-        #nixpkgs
-        home-manager;
+        home-manager-26-11;
+      #nixpkgs
+      #home-manager;
 
       # Dell – remains on 26.05 for now
       ntbDell =
