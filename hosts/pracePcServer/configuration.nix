@@ -154,15 +154,19 @@
   # ZFS
   # ==================================================
 
-  boot.supportedFilesystems = [
-    "zfs"
+  boot.supportedFilesystems = ["zfs"];
+
+  boot.zfs.extraPools = [
+    "zfs-NVME-1TB"
+    "zfs-HDD-3TB"
+    "zfs-RAID-12TB"
   ];
 
   boot.zfs.forceImportRoot = false;
 
-  services.zfs.autoScrub.enable = false;
+  #services.zfs.autoScrub.enable = false;
 
-  services.zfs.autoSnapshot.enable = false;
+  #services.zfs.autoSnapshot.enable = false;
 
   # ==================================================
   # SÍŤ – BĚŽÍCÍ SYSTÉM
