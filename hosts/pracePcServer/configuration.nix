@@ -184,7 +184,7 @@
 
     useDHCP = true;
 
-    hostId = "4206ae54";
+    hostId = "384eacdf";
 
     useHostResolvConf = false;
   };
