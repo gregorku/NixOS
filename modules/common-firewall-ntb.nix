@@ -222,6 +222,19 @@
 
         tcp dport 8443 ip saddr @trusted accept;
 
+        # ───────────────────────────────
+        # INCUS DHCP
+        # ───────────────────────────────
+        #
+        # DHCP server dnsmasq pro Incus bridge.
+        #
+        #   incusbr0
+        #   UDP 67
+        #
+        # DHCP klienti používají UDP 68.
+        #
+
+        iifname "incusbr0" udp dport 67 accept;
 
         # ───────────────────────────────
         # LOGOVÁNÍ DROPŮ
