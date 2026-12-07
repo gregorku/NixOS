@@ -15,7 +15,7 @@
 
   kernelHashes = {
     #"6.18.62" = "sha256-SQp67fGzVcVl06bAUzPMzLXaggZOyka1kESKcJnX1lE=";
-    # "6.18.63" = "sha256-...";
+    "6.18.63" = "sha256-gXZKVFBy0WB0i+/02d4ufZWqnxboJhEQKI8GeizGHXE=";
     # "6.18.64" = "sha256-...";
     # "6.18.65" = "sha256-...";
     # "6.18.66" = "sha256-...";
