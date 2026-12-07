@@ -3,7 +3,24 @@
   lib,
   pkgs,
   ...
-}: {
+}: let
+  # ================================================
+  # KERNEL – JEDINÉ MÍSTO, KDE SE MĚNÍ VERZE
+  # ================================================
+  # Postup pro novou verzi:
+  #   1) změň kernelVersion
+  #   2) nixos-rebuild boot --flake .#pracePcServer  -> spadne na hash mismatch
+  #   3) hash z řádku "got:" doplň do kernelHashes
+  kernelVersion = "6.18.62";
+
+  kernelHashes = {
+    "6.18.62" = "sha256-SQp67fGzVcVl06bAUzPMzLXaggZOyka1kESKcJnX1lE=";
+    # "6.18.63" = "sha256-...";
+    # "6.18.64" = "sha256-...";
+    # "6.18.65" = "sha256-...";
+    # "6.18.66" = "sha256-...";
+  };
+in {
   # ==================================================
   # IMPORTY MODULŮ
   # ==================================================
@@ -139,30 +156,28 @@
   };
 
   # ==================================================
-  # KERNEL – PEVNÁ VERZE 6.18.62
+  # KERNEL – PEVNÁ VERZE (viz let-blok na začátku souboru)
   # ==================================================
   #
   # nixpkgs drží vždy jen nejnovější patch dané řady (linux_6_18),
   # proto se přesná verze fixuje přes argsOverride.
-  #
-  # Při první stavbě nahraď lib.fakeHash hashem z chybové hlášky
-  # ("got: sha256-..."), případně:
-  #   nix-prefetch-url https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.62.tar.xz
-  #   nix hash convert --hash-algo sha256 --to sri <výstup>
-  #
-  # Pozor: ZFS moduly se budou stavět proti tomuto kernelu a musí ho
-  # podporovat (viz boot.zfs.package níže).
+  # ZFS moduly se staví proti tomuto kernelu.
 
   boot.kernelPackages = lib.mkForce (pkgs.linuxPackagesFor (pkgs.linux_6_18.override {
     argsOverride = rec {
-      version = "6.18.62";
+      version = kernelVersion;
       modDirVersion = version;
       src = pkgs.fetchurl {
         url = "mirror://kernel/linux/kernel/v6.x/linux-${version}.tar.xz";
-        hash = "sha256-SQp67fGzVcVl06bAUzPMzLXaggZOyka1kESKcJnX1lE=";
+        hash = kernelHashes.${kernelVersion} or lib.fakeHash;
       };
     };
   }));
+
+  # Parametry pro diagnostiku brzkého bootu (odkomentuj jen při testu):
+  # boot.kernelParams = [ "amd_iommu=off" ];
+  # boot.kernelParams = [ "processor.max_cstate=1" "idle=nomwait" ];
+  # boot.kernelParams = [ "earlycon=efifb,keep" "ignore_loglevel" ];
 
   # ==================================================
   # LUKS – SYSTÉMOVÝ DISK
