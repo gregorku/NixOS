@@ -40,7 +40,6 @@
   #
   # Tato konfigurace platí pouze pro initrd.
   # Běžící NixOS nadále používá DHCP.
-  #
   # Bridge br0 v initrd nepoužíváme.
 
   boot.initrd.systemd.enable = true;
@@ -129,20 +128,6 @@
   ];
 
   # ==================================================
-  # KERNEL – DIAGNOSTICKÝ VÝPIS PŘI STARTU
-  # ==================================================
-  #
-  # Dočasně zvýšená úroveň kernelových hlášení pro diagnostiku
-  # problémů se startem nových generací.
-  #
-  # Po vyřešení problému lze tyto parametry odstranit.
-
-  boot.kernelParams = [
-    "ignore_loglevel"
-    "loglevel=7"
-  ];
-
-  # ==================================================
   # BOOTLOADER
   # ==================================================
 
@@ -170,17 +155,17 @@
 
   boot.supportedFilesystems = ["zfs"];
 
-  #boot.zfs.extraPools = [
-  #  "zfs-NVME-1TB"
-  #  "zfs-HDD-3TB"
-  #  "zfs-RAID-12TB"
-  #];
+  boot.zfs.extraPools = [
+    "zfs-NVME-1TB"
+    "zfs-HDD-3TB"
+    "zfs-RAID-12TB"
+  ];
 
   boot.zfs.forceImportRoot = false;
 
-  #services.zfs.autoScrub.enable = false;
+  services.zfs.autoScrub.enable = false;
 
-  #services.zfs.autoSnapshot.enable = false;
+  services.zfs.autoSnapshot.enable = false;
 
   # ==================================================
   # SÍŤ – BĚŽÍCÍ SYSTÉM
