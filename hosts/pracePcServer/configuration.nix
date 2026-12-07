@@ -11,13 +11,13 @@
   #   1) změň kernelVersion
   #   2) nixos-rebuild boot --flake .#pracePcServer  -> spadne na hash mismatch
   #   3) hash z řádku "got:" doplň do kernelHashes
-  kernelVersion = "6.18.65";
+  kernelVersion = "6.18.66";
 
   kernelHashes = {
     #"6.18.62" = "sha256-SQp67fGzVcVl06bAUzPMzLXaggZOyka1kESKcJnX1lE=";
     #"6.18.63" = "sha256-gXZKVFBy0WB0i+/02d4ufZWqnxboJhEQKI8GeizGHXE=";
     #"6.18.64" = "sha256-...";
-    "6.18.65" = "sha256-ySYG+VbwncULWg4q+ehnY/zietoWR96X+NGsjPyVgB0=";
+    #"6.18.65" = "sha256-ySYG+VbwncULWg4q+ehnY/zietoWR96X+NGsjPyVgB0=";
     # "6.18.66" = "sha256-...";
   };
 in {
