@@ -139,6 +139,32 @@
   };
 
   # ==================================================
+  # KERNEL – PEVNÁ VERZE 6.18.62
+  # ==================================================
+  #
+  # nixpkgs drží vždy jen nejnovější patch dané řady (linux_6_18),
+  # proto se přesná verze fixuje přes argsOverride.
+  #
+  # Při první stavbě nahraď lib.fakeHash hashem z chybové hlášky
+  # ("got: sha256-..."), případně:
+  #   nix-prefetch-url https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.62.tar.xz
+  #   nix hash convert --hash-algo sha256 --to sri <výstup>
+  #
+  # Pozor: ZFS moduly se budou stavět proti tomuto kernelu a musí ho
+  # podporovat (viz boot.zfs.package níže).
+
+  boot.kernelPackages = lib.mkForce (pkgs.linuxPackagesFor (pkgs.linux_6_18.override {
+    argsOverride = rec {
+      version = "6.18.62";
+      modDirVersion = version;
+      src = pkgs.fetchurl {
+        url = "mirror://kernel/linux/kernel/v6.x/linux-${version}.tar.xz";
+        hash = lib.fakeHash;
+      };
+    };
+  }));
+
+  # ==================================================
   # LUKS – SYSTÉMOVÝ DISK
   # ==================================================
   #
