@@ -24,12 +24,11 @@
   # ----------------------
   xdg.portal = {
     enable = true;
-
-    # Doporučeno pro Wayland
     xdgOpenUsePortal = true;
 
-    extraPortals = with pkgs; [
-      kdePackages.xdg-desktop-portal-kde
+    # plasma6 modul si sám přidává i GTK portál, ten tu nechceme
+    extraPortals = lib.mkForce [
+      pkgs.kdePackages.xdg-desktop-portal-kde
     ];
   };
 
