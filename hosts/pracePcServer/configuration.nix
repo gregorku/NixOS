@@ -159,7 +159,7 @@
       modDirVersion = version;
       src = pkgs.fetchurl {
         url = "mirror://kernel/linux/kernel/v6.x/linux-${version}.tar.xz";
-        hash = lib.fakeHash;
+        hash = "sha256-SQp67fGzVcVl06bAUzPMzLXaggZOyka1kESKcJnX1lE=";
       };
     };
   }));
