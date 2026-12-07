@@ -129,6 +129,20 @@
   ];
 
   # ==================================================
+  # KERNEL – DIAGNOSTICKÝ VÝPIS PŘI STARTU
+  # ==================================================
+  #
+  # Dočasně zvýšená úroveň kernelových hlášení pro diagnostiku
+  # problémů se startem nových generací.
+  #
+  # Po vyřešení problému lze tyto parametry odstranit.
+
+  boot.kernelParams = [
+    "ignore_loglevel"
+    "loglevel=7"
+  ];
+
+  # ==================================================
   # BOOTLOADER
   # ==================================================
 
