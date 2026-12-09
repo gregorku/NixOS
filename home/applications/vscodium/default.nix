@@ -7,7 +7,6 @@
   vscodiumDataDir = "${config.home.homeDirectory}/.application-data/vscodium";
 
   vscodiumUserDataDir = "${vscodiumDataDir}/user-data";
-
   vscodiumExtensionsDir = "${vscodiumDataDir}/extensions";
 
   # --------------------------------------------------------
@@ -88,30 +87,26 @@
   };
 
   # --------------------------------------------------------
-  # Podpis aktuální sady rozšíření.
+  # Podpis aktuální sady rozšíření
   #
   # Mění se pouze tehdy, když se skutečně změní obsah
   # některého z derivací níže.
   # --------------------------------------------------------
 
-  vscodiumExtensionsSignature = builtins.hashString "sha256" (builtins.concatStringsSep "\n" [
-    "${pkgs.vscode-extensions.jnoortheen.nix-ide}"
-    "${pkgs.vscode-extensions.kamadorueda.alejandra}"
-    "${pkgs.vscode-extensions.ms-ceintl.vscode-language-pack-cs}"
-    "${pkgs.vscode-extensions.redhat.vscode-yaml}"
-    "${pkgs.vscode-extensions.ms-vscode.cpptools}"
-    "${zooCode}"
-    "${platformioIde}"
-  ]);
+  vscodiumExtensionsSignature = builtins.hashString "sha256" (
+    builtins.concatStringsSep "\n" [
+      "${pkgs.vscode-extensions.jnoortheen.nix-ide}"
+      "${pkgs.vscode-extensions.kamadorueda.alejandra}"
+      "${pkgs.vscode-extensions.ms-ceintl.vscode-language-pack-cs}"
+      "${pkgs.vscode-extensions.redhat.vscode-yaml}"
+      "${pkgs.vscode-extensions.ms-vscode.cpptools}"
+      "${zooCode}"
+      "${platformioIde}"
+    ]
+  );
 
   # --------------------------------------------------------
-  # extensions.json generovaný přímo v Nixu.
-  #
-  # Dřívější přístup (smazat extensions.json a nechat VSCodium,
-  # aby si rozšíření samo "objevilo" při skenování adresáře)
-  # se ukázal jako nespolehlivý.
-  #
-  # Proto zapisujeme manifest s korektními záznamy rovnou.
+  # Manifest rozšíření generovaný přímo v Nixu
   # --------------------------------------------------------
 
   mkExtensionEntry = {
@@ -121,12 +116,15 @@
   }: {
     identifier.id = id;
     version = version;
+
     location = {
       "$mid" = 1;
       path = "${vscodiumExtensionsDir}/${relativeLocation}";
       scheme = "file";
     };
+
     relativeLocation = relativeLocation;
+
     metadata = {
       installedTimestamp = 0;
       source = "gallery";
@@ -134,43 +132,57 @@
     };
   };
 
-  vscodiumExtensionsManifest = pkgs.writeText "vscodium-extensions.json" (builtins.toJSON (map mkExtensionEntry [
-    {
-      id = "jnoortheen.nix-ide";
-      version = pkgs.vscode-extensions.jnoortheen.nix-ide.version;
-      relativeLocation = "jnoortheen.nix-ide";
-    }
-    {
-      id = "kamadorueda.alejandra";
-      version = pkgs.vscode-extensions.kamadorueda.alejandra.version;
-      relativeLocation = "kamadorueda.alejandra";
-    }
-    {
-      id = "ms-ceintl.vscode-language-pack-cs";
-      version = pkgs.vscode-extensions.ms-ceintl.vscode-language-pack-cs.version;
-      relativeLocation = "MS-CEINTL.vscode-language-pack-cs";
-    }
-    {
-      id = "redhat.vscode-yaml";
-      version = pkgs.vscode-extensions.redhat.vscode-yaml.version;
-      relativeLocation = "redhat.vscode-yaml";
-    }
-    {
-      id = "ms-vscode.cpptools";
-      version = pkgs.vscode-extensions.ms-vscode.cpptools.version;
-      relativeLocation = "ms-vscode.cpptools";
-    }
-    {
-      id = "zoocodeorganization.zoo-code";
-      version = zooCode.version;
-      relativeLocation = "ZooCodeOrganization.zoo-code";
-    }
-    {
-      id = "platformio.platformio-ide";
-      version = platformioIde.version;
-      relativeLocation = "platformio.platformio-ide";
-    }
-  ]));
+  vscodiumExtensionsManifest = pkgs.writeText "vscodium-extensions.json" (
+    builtins.toJSON (
+      map mkExtensionEntry [
+        {
+          id = "jnoortheen.nix-ide";
+          version = pkgs.vscode-extensions.jnoortheen.nix-ide.version;
+          relativeLocation = "jnoortheen.nix-ide";
+        }
+
+        {
+          id = "kamadorueda.alejandra";
+          version = pkgs.vscode-extensions.kamadorueda.alejandra.version;
+          relativeLocation = "kamadorueda.alejandra";
+        }
+
+        {
+          id = "ms-ceintl.vscode-language-pack-cs";
+          version = pkgs.vscode-extensions.ms-ceintl.vscode-language-pack-cs.version;
+          relativeLocation = "MS-CEINTL.vscode-language-pack-cs";
+        }
+
+        {
+          id = "redhat.vscode-yaml";
+          version = pkgs.vscode-extensions.redhat.vscode-yaml.version;
+          relativeLocation = "redhat.vscode-yaml";
+        }
+
+        {
+          id = "ms-vscode.cpptools";
+          version = pkgs.vscode-extensions.ms-vscode.cpptools.version;
+          relativeLocation = "ms-vscode.cpptools";
+        }
+
+        {
+          id = "zoocodeorganization.zoo-code";
+          version = zooCode.version;
+          relativeLocation = "ZooCodeOrganization.zoo-code";
+        }
+
+        {
+          id = "platformio.platformio-ide";
+          version = platformioIde.version;
+          relativeLocation = "platformio.platformio-ide";
+        }
+      ]
+    )
+  );
+
+  # --------------------------------------------------------
+  # VSCodium
+  # --------------------------------------------------------
 
   vscodium = pkgs.symlinkJoin {
     name = "vscodium-custom";
@@ -190,9 +202,9 @@
     '';
   };
 in {
-  # ------------------------------------------------------------
+  # --------------------------------------------------------
   # VSCodium + Nix nástroje
-  # ------------------------------------------------------------
+  # --------------------------------------------------------
 
   home.packages = [
     vscodium
@@ -200,7 +212,7 @@ in {
     pkgs.alejandra
   ];
 
-  # ------------------------------------------------------------
+  # --------------------------------------------------------
   # Adresáře VSCodiumu
   #
   # ~/.application-data/vscodium/
@@ -208,32 +220,31 @@ in {
   # └── extensions/
   #
   # Celý adresář je součástí zálohy .application-data.
-  # ------------------------------------------------------------
+  # --------------------------------------------------------
 
   home.activation.vscodiumDirectories = config.lib.dag.entryAfter ["linkGeneration"] ''
     mkdir -p "${vscodiumUserDataDir}/User"
     mkdir -p "${vscodiumExtensionsDir}"
   '';
 
-  # ------------------------------------------------------------
+  # --------------------------------------------------------
   # Výchozí settings.json
   #
   # settings.json není spravován přes home.file.
   # Musí zůstat skutečným zapisovatelným souborem.
-  # ------------------------------------------------------------
+  # --------------------------------------------------------
 
   home.activation.vscodiumSettings = config.lib.dag.entryAfter ["vscodiumDirectories"] ''
-        SETTINGS="${vscodiumUserDataDir}/User/settings.json"
+          SETTINGS="${vscodiumUserDataDir}/User/settings.json"
 
-        # Pokud zde zůstal starý Home Manager symlink,
-        # odstraníme ho.
-        if [ -L "$SETTINGS" ]; then
-          rm -f "$SETTINGS"
-        fi
+          # Odstranění případného starého Home Manager symlinku.
+          if [ -L "$SETTINGS" ]; then
+            rm -f "$SETTINGS"
+          fi
 
-        # Výchozí konfiguraci vytvoříme pouze při první instalaci.
-        if [ ! -e "$SETTINGS" ]; then
-          cat > "$SETTINGS" <<'EOF'
+          # Výchozí konfiguraci vytvoříme pouze při první instalaci.
+          if [ ! -e "$SETTINGS" ]; then
+            cat > "$SETTINGS" <<'EOF'
     {
       "editor.insertSpaces": true,
       "editor.tabSize": 2,
@@ -256,36 +267,44 @@ in {
       }
     }
     EOF
-        fi
+          fi
   '';
 
-  # ------------------------------------------------------------
+  # --------------------------------------------------------
   # VSCodium extensions
   #
-  # Rozšíření jsou skutečně kopírována do
-  # ~/.application-data/vscodium/extensions.
+  # Rozšíření jsou kopírována do:
+  # ~/.application-data/vscodium/extensions
   #
-  # Důležité:
-  # cp -a zachovává read-only režimy z /nix/store.
-  # Proto po každém kopírování nastavíme lokální soubory
-  # jako zapisovatelné.
-  # ------------------------------------------------------------
+  # Kontroluje se:
+  # - podpis aktuální sady rozšíření
+  # - existence jednotlivých adresářů
+  # - existence a neprázdnost extensions.json
+  #
+  # Kopie musí být zapisovatelná, protože VSCodium
+  # pracuje s vlastními metadaty rozšíření.
+  # --------------------------------------------------------
 
   home.activation.vscodiumExtensions = config.lib.dag.entryAfter ["vscodiumSettings"] ''
     EXTENSIONS="${vscodiumExtensionsDir}"
     SIGNATURE_FILE="$EXTENSIONS/.nix-signature"
+    MANIFEST_FILE="$EXTENSIONS/extensions.json"
     NEW_SIGNATURE="${vscodiumExtensionsSignature}"
-
-    # --------------------------------------------------------
-    # Pokud se sada rozšíření od minula nezměnila A všechny
-    # adresáře rozšíření skutečně existují, nic neděláme.
-    # --------------------------------------------------------
 
     NEEDS_SYNC=false
 
-    if [ ! -f "$SIGNATURE_FILE" ] || [ "$(cat "$SIGNATURE_FILE")" != "$NEW_SIGNATURE" ]; then
+    # ------------------------------------------------------
+    # Kontrola podpisu
+    # ------------------------------------------------------
+
+    if [ ! -f "$SIGNATURE_FILE" ] || \
+       [ "$(cat "$SIGNATURE_FILE")" != "$NEW_SIGNATURE" ]; then
       NEEDS_SYNC=true
     fi
+
+    # ------------------------------------------------------
+    # Kontrola existence všech rozšíření
+    # ------------------------------------------------------
 
     for EXT_DIR in \
       "jnoortheen.nix-ide" \
@@ -301,21 +320,37 @@ in {
       fi
     done
 
+    # ------------------------------------------------------
+    # Kontrola manifestu
+    #
+    # Pokud chybí nebo je prázdný, musí se znovu vytvořit.
+    # ------------------------------------------------------
+
+    if [ ! -s "$MANIFEST_FILE" ]; then
+      NEEDS_SYNC=true
+    fi
+
+    # ------------------------------------------------------
+    # Pokud je vše aktuální, synchronizaci přeskočíme.
+    # ------------------------------------------------------
+
     if [ "$NEEDS_SYNC" = false ]; then
       echo "VSCodium rozšíření beze změny, přeskakuji synchronizaci." >&2
     else
 
-      # --------------------------------------------------------
-      # OPRAVA PRÁV EXISTUJÍCÍCH ROZŠÍŘENÍ
-      # --------------------------------------------------------
+      echo "Synchronizuji VSCodium rozšíření..." >&2
+
+      # ----------------------------------------------------
+      # Oprava práv existujících rozšíření
+      # ----------------------------------------------------
 
       if [ -d "$EXTENSIONS" ]; then
         chmod -R u+rwX "$EXTENSIONS"
       fi
 
-      # --------------------------------------------------------
-      # Odstranění starých verzí/symlinků
-      # --------------------------------------------------------
+      # ----------------------------------------------------
+      # Odstranění starých verzí a symlinků
+      # ----------------------------------------------------
 
       rm -rf \
         "$EXTENSIONS/jnoortheen.nix-ide" \
@@ -333,84 +368,87 @@ in {
         "$EXTENSIONS/platformio.platformio-ide" \
         "$EXTENSIONS/platformio.platformio-ide-"*
 
-      # --------------------------------------------------------
+      # ----------------------------------------------------
       # Nix IDE
-      # --------------------------------------------------------
+      # ----------------------------------------------------
 
       cp -a \
         "${pkgs.vscode-extensions.jnoortheen.nix-ide}/share/vscode/extensions/jnoortheen.nix-ide" \
         "$EXTENSIONS/"
 
-      # --------------------------------------------------------
+      # ----------------------------------------------------
       # Alejandra
-      # --------------------------------------------------------
+      # ----------------------------------------------------
 
       cp -a \
         "${pkgs.vscode-extensions.kamadorueda.alejandra}/share/vscode/extensions/kamadorueda.alejandra" \
         "$EXTENSIONS/"
 
-      # --------------------------------------------------------
+      # ----------------------------------------------------
       # Czech Language Pack
-      # --------------------------------------------------------
+      # ----------------------------------------------------
 
       cp -a \
         "${pkgs.vscode-extensions.ms-ceintl.vscode-language-pack-cs}/share/vscode/extensions/MS-CEINTL.vscode-language-pack-cs" \
         "$EXTENSIONS/"
 
-      # --------------------------------------------------------
+      # ----------------------------------------------------
       # Red Hat YAML
-      # --------------------------------------------------------
+      # ----------------------------------------------------
 
       cp -a \
         "${pkgs.vscode-extensions.redhat.vscode-yaml}/share/vscode/extensions/redhat.vscode-yaml" \
         "$EXTENSIONS/"
 
-      # --------------------------------------------------------
+      # ----------------------------------------------------
       # Microsoft C/C++
       #
-      # PlatformIO IDE 3.3.4 ho používá jako extensionDependency.
-      # --------------------------------------------------------
+      # PlatformIO IDE používá toto rozšíření jako
+      # extensionDependency.
+      # ----------------------------------------------------
 
       cp -a \
         "${pkgs.vscode-extensions.ms-vscode.cpptools}/share/vscode/extensions/ms-vscode.cpptools" \
         "$EXTENSIONS/"
 
-      # --------------------------------------------------------
+      # ----------------------------------------------------
       # Zoo Code
-      # --------------------------------------------------------
+      # ----------------------------------------------------
 
       cp -a \
         "${zooCode}/share/vscode/extensions/ZooCodeOrganization.zoo-code" \
         "$EXTENSIONS/"
 
-      # --------------------------------------------------------
+      # ----------------------------------------------------
       # PlatformIO IDE
-      # --------------------------------------------------------
+      # ----------------------------------------------------
 
       cp -a \
         "${platformioIde}/share/vscode/extensions/platformio.platformio-ide" \
         "$EXTENSIONS/"
 
-      # --------------------------------------------------------
-      # DŮLEŽITÉ:
-      # cp -a zachoval read-only režimy z /nix/store.
-      #
-      # Uděláme z lokálních kopií normální zapisovatelné soubory
-      # a adresáře.
-      # --------------------------------------------------------
+      # ----------------------------------------------------
+      # Nastavení práv
+      # ----------------------------------------------------
 
       chmod -R u+rwX "$EXTENSIONS"
 
-      # --------------------------------------------------------
+      # ----------------------------------------------------
       # Runtime metadata VSCodiumu
-      # --------------------------------------------------------
+      # ----------------------------------------------------
 
       rm -f "$EXTENSIONS/.obsolete"
 
-      cp -f "${vscodiumExtensionsManifest}" "$EXTENSIONS/extensions.json"
-      chmod u+rw "$EXTENSIONS/extensions.json"
+      cp -f "${vscodiumExtensionsManifest}" "$MANIFEST_FILE"
+      chmod u+rw "$MANIFEST_FILE"
+
+      # ----------------------------------------------------
+      # Podpis zapisujeme až po úspěšné synchronizaci.
+      # ----------------------------------------------------
 
       echo "$NEW_SIGNATURE" > "$SIGNATURE_FILE"
+
+      echo "VSCodium rozšíření byla synchronizována." >&2
 
     fi
   '';
