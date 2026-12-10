@@ -18,7 +18,7 @@
     #"6.18.63" = "sha256-gXZKVFBy0WB0i+/02d4ufZWqnxboJhEQKI8GeizGHXE=";
     #"6.18.64" = "sha256-...";
     #"6.18.65" = "sha256-ySYG+VbwncULWg4q+ehnY/zietoWR96X+NGsjPyVgB0=";
-    #"6.18.67" = "sha256-7CC0q8yrVsBlauk6qGnWULNDbttqiM9Ve2b7RJEYEak=";
+    "6.18.67" = "sha256-UQGuy5GYyBU/aRW19RhjM7jl8Bt/Ga5GXznBTcOgpUw=";
   };
 in {
   # ==================================================
