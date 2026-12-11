@@ -173,6 +173,8 @@ in {
           443
         } accept;
 
+        # LUKS UNLOCK přes WireGuard wg1
+        tcp dport 2223 ip saddr 10.100.100.0/24 accept;
 
         # ───────────────────────────────
         # COCKPIT
