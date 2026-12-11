@@ -43,7 +43,7 @@ in {
 
     # Síť
     ../../modules/server/server-br0.nix
-    # ../../modules/server/firewall/firewall-domaServerPc.nix
+    ../../modules/server/firewall/firewall-praceServerPc.nix
   ];
 
   # ==================================================
