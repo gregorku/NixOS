@@ -205,9 +205,9 @@ in {
 
   boot.zfs.forceImportRoot = false;
 
-  services.zfs.autoScrub.enable = false;
+  #services.zfs.autoScrub.enable = false;
 
-  services.zfs.autoSnapshot.enable = false;
+  #services.zfs.autoSnapshot.enable = false;
 
   # ==================================================
   # SÍŤ – BĚŽÍCÍ SYSTÉM
