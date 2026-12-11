@@ -34,9 +34,9 @@ in {
 
     # ../../modules/common-snapshots.nix
     # ../../modules/server/cockpit.nix
-    #../../modules/server/incus-pracePcServer.nix
+    ../../modules/server/incus-pracePcServer.nix
     # ../../modules/server/libvirt.nix
-    # ../../modules/server/zfs.nix
+    ../../modules/server/server-zfs.nix
 
     ../../modules/server/monitoringPc.nix
     # ../../auto-upgrade.nix
@@ -198,6 +198,7 @@ in {
 
   boot.zfs.extraPools = [
     "zfs-NVME-1TB"
+    "zfs-NVME-1TB-DB"
     "zfs-HDD-3TB"
     "zfs-RAID-12TB"
   ];
