@@ -3,9 +3,7 @@
   lib,
   pkgs,
   ...
-}:
-
-{
+}: {
   # ─────────────────────────────────────
   # 📥 IMPORTY
   # ─────────────────────────────────────
@@ -61,11 +59,11 @@
   # ─────────────────────────────────────
 
   boot.initrd.luks.devices."cryptroot" = {
-  device = "/dev/disk/by-uuid/476554ca-6f6b-420a-bc4a-7c056518f086";
+    device = "/dev/disk/by-uuid/476554ca-6f6b-420a-bc4a-7c056518f086";
 
-  # Automatické odemknutí během ladění.
-  # KEYFILE JE NA NEŠIFROVANÉM /boot!
-  keyFile = "/boot/cryptroot.key";
+    # Automatické odemknutí během ladění.
+    # KEYFILE JE NA NEŠIFROVANÉM /boot!
+    keyFile = "/boot/cryptroot.key";
   };
 
   boot.initrd.secrets = {
@@ -117,8 +115,10 @@
   # ─────────────────────────────────────
   # 💽 ZFS
   # ─────────────────────────────────────
+  # serverVirtPc s 62 GiB RAM
+  server.zfs.arcMaxGiB = 24; # nebo nic, pokud nechceš omezovat
 
-  boot.supportedFilesystems = [ "zfs" ];
+  boot.supportedFilesystems = ["zfs"];
 
   boot.zfs.extraPools = [
     "zfs-NVME-4TB"

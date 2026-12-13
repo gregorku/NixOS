@@ -193,6 +193,8 @@ in {
   # ==================================================
   # ZFS
   # ==================================================
+  # pracepcserver (22 GiB RAM, Incus + Docker + služby)
+  server.zfs.arcMaxGiB = 10;
 
   boot.supportedFilesystems = ["zfs"];
 
