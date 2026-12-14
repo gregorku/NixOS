@@ -15,11 +15,12 @@
 
   nixpkgs.config.allowUnfree = true;
 
-  # Fish musí být povolený systémově, protože je nastavený
-  # jako login shell uživatele gregor.
-  #
-  # Samotnou konfiguraci Fish spravuje Home Manager.
-  programs.fish.enable = true;
+  # ============================================================
+  # ZSH – VÝCHOZÍ SYSTÉMOVÝ SHELL
+  # ============================================================
+
+  programs.zsh.enable = true;
+  users.defaultUserShell = pkgs.zsh;
 
   imports = [
     ./hardware-configuration.nix
