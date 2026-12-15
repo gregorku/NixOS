@@ -147,8 +147,8 @@
         mkHost
         "ntbDell"
         ./home/ntbDell.nix
-        nixpkgs
-        home-manager;
+        nixpkgs-26-11
+        home-manager-26-11;
 
       # ----------------------------------------------------------
       # WORKSTATIONS
@@ -158,8 +158,8 @@
         mkHost
         "pracovniPc"
         ./home/pracovniPc.nix
-        nixpkgs
-        home-manager;
+        nixpkgs-26-11
+        home-manager-26-11;
 
       # ----------------------------------------------------------
       # SERVERS – NIXOS 26.05
