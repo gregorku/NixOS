@@ -161,17 +161,18 @@
   # KERNEL
   # ============================================================
   #
-  # Uzamčeno na konkrétní verzi Linux 7.2.6 kvůli kompatibilitě se ZFS.
+  # Linux 7.3.8
+  # OpenZFS 2.4.5
   #
 
   boot.kernelPackages = let
-    kernel_7_2_6 = pkgs.buildLinux {
-      version = "7.2.6";
-      modDirVersion = "7.2.6";
+    kernel_7_3_8 = pkgs.buildLinux {
+      version = "7.3.8";
+      modDirVersion = "7.3.8";
 
       src = pkgs.fetchurl {
-        url = "mirror://kernel/linux/kernel/v7.x/linux-7.2.6.tar.xz";
-        hash = "sha256-A5rvhPKwmUrto/T8/D0C7J16m7uQIOomTEP0Rshg9gY=";
+        url = "mirror://kernel/linux/kernel/v7.x/linux-7.3.8.tar.xz";
+        hash = "sha256-kuEY837JlxuyD5EUTMWQf6xK94mfYBCWgc4kYuDiLuw=";
       };
 
       structuredExtraConfig = with pkgs.lib.kernel; {
@@ -179,7 +180,7 @@
       };
     };
   in
-    pkgs.linuxPackagesFor kernel_7_2_6;
+    pkgs.linuxPackagesFor kernel_7_3_8;
 
   # ============================================================
   # BOOTLOADER
