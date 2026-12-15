@@ -1,11 +1,9 @@
-```nix
 {
   config,
   pkgs,
   lib,
   ...
 }: {
-
   # ============================================================
   # UŽIVATELSKÉ BALÍČKY
   # ============================================================
@@ -30,10 +28,11 @@
 
     # Python
     (python3.withPackages (
-      ps: with ps; [
-        pandas
-        openpyxl
-      ]
+      ps:
+        with ps; [
+          pandas
+          openpyxl
+        ]
     ))
   ];
 
@@ -131,4 +130,3 @@
     };
   };
 }
-```
