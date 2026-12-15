@@ -1,18 +1,17 @@
+```nix
 {
   config,
   pkgs,
   lib,
   ...
 }: {
+
   # ============================================================
   # UŽIVATELSKÉ BALÍČKY
   # ============================================================
 
   home.packages = with pkgs; [
-    # ----------------------------------------------------------
     # CLI
-    # ----------------------------------------------------------
-
     zoxide
     fzf
     eza
@@ -22,31 +21,19 @@
     tmux
     lazygit
 
-    # ----------------------------------------------------------
     # Nix vývoj
-    # ----------------------------------------------------------
-
     nixd
     nixfmt
 
-    # ----------------------------------------------------------
     # Media
-    # ----------------------------------------------------------
-
     jellyfin-media-player
 
-    # ----------------------------------------------------------
     # Python
-    #
-    # Verze 0.3.33 nefunguje
-    # ----------------------------------------------------------
-
     (python3.withPackages (
-      ps:
-        with ps; [
-          pandas
-          openpyxl
-        ]
+      ps: with ps; [
+        pandas
+        openpyxl
+      ]
     ))
   ];
 
@@ -60,25 +47,15 @@
   };
 
   # ============================================================
-  # FISH
-  # ============================================================
-  #
-  # Původní konfigurace pracovniPc:
-  #
-  #   programs.fish = {
-  #     enable = true;
-  #     interactiveShellInit = ''
-  #       set -gx STARSHIP_CONFIG /etc/starship.toml
-  #       ...
-  #     '';
-  #   };
-  #
-  # V Home Manageru jsou aliasy převedené do shellAliases
-  # a Starship spravuje Home Manager přímo.
+  # ZSH SHELL
   # ============================================================
 
-  programs.fish = {
+  programs.zsh = {
     enable = true;
+
+    enableCompletion = true;
+    autosuggestion.enable = true;
+    syntaxHighlighting.enable = true;
 
     shellAliases = {
       ll = "eza -lah";
@@ -86,41 +63,29 @@
       cd = "z";
 
       rebuild = "sudo nixos-rebuild switch --flake /etc/nixos#pracovniPc";
-      #alias rebuild="sudo nixos-rebuild switch --flake /etc/nixos#pracovniPc"
     };
 
-    interactiveShellInit = ''
-      if set -q SSH_CONNECTION
-          set -gx TERM xterm-256color
-      end
+    initContent = ''
+      # TERM při SSH připojení
+      if [[ -n "$SSH_CONNECTION" ]]; then
+        export TERM=xterm-256color
+      fi
 
-      ${pkgs.zoxide}/bin/zoxide init fish | source
-      ${pkgs.fzf}/bin/fzf --fish | source
+      # Zoxide
+      eval "$(${pkgs.zoxide}/bin/zoxide init zsh)"
 
-      set -g fish_greeting ""
+      # FZF
+      source <(${pkgs.fzf}/bin/fzf --zsh)
     '';
   };
 
   # ============================================================
-  # STARSHIP
-  # ============================================================
-  #
-  # Původní /etc/starship.toml z configuration.nix
-  # převedený přímo do Home Manageru.
-  #
-  # Tím už není potřeba:
-  #
-  #   set -gx STARSHIP_CONFIG /etc/starship.toml
-  #
-  # ani systémový:
-  #
-  #   environment.etc."starship.toml"
-  #
+  # STARSHIP PROMPT
   # ============================================================
 
   programs.starship = {
     enable = true;
-    enableFishIntegration = true;
+    enableZshIntegration = true;
 
     settings = {
       add_newline = false;
@@ -166,3 +131,4 @@
     };
   };
 }
+```
