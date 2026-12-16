@@ -56,6 +56,9 @@ in {
             # SSH
             tcp dport 22 accept
 
+            # MQTT
+            tcp dport 8883 accept
+
             # Web
             tcp dport { 80, 443 } accept
 
