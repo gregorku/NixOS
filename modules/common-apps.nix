@@ -90,12 +90,8 @@
     # ======================
     # 🎬 MULTIMÉDIA / GRAFIKA
     # ======================
-    (import (builtins.fetchTarball {
-        url = "https://github.com/NixOS/nixpkgs/archive/nixos-26.05.tar.gz";
-      }) {
-        system = pkgs.stdenv.hostPlatform.system;
-      }).vlc
-    stable.haruna
+    vpn
+    mpv
     #xnviewmp
     krita
     gimp
