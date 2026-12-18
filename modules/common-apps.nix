@@ -90,7 +90,7 @@
     # ======================
     # 🎬 MULTIMÉDIA / GRAFIKA
     # ======================
-    vpn
+    vlc
     mpv
     #xnviewmp
     krita
