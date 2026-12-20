@@ -52,6 +52,7 @@
     kitty
     gnome-calendar
     crystal-dock
+    unstable.zapzap
 
     # ======================
     # 🔐 BEZPEČNOST
