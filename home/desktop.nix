@@ -14,6 +14,7 @@
     ./applications/vscodium
     ./applications/jan
     ./applications/cursor
+    ./applications/antigravity
   ];
 
   # Brave Browser z nixpkgs-unstable
